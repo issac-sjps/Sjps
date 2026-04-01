@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天公廟闖關大挑戰</title>
+    <style>
+        :root {
+            --primary-color: #ff9800;
+            --bg-color: #fff9e6;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #d32f2f;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        
+        /* 輪盤區塊 */
+        .wheel-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 35px solid #d32f2f;
+            z-index: 10;
+            filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.3));
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.1, 1);
+            border: 8px solid #ffcc00;
+            box-sizing: border-box;
+            background: conic-gradient(
+                #FFCDD2 0deg 30deg, #F8BBD0 30deg 60deg, #E1BEE7 60deg 90deg, 
+                #D1C4E9 90deg 120deg, #C5CAE9 120deg 150deg, #BBDEFB 150deg 180deg, 
+                #B2EBF2 180deg 210deg, #B2DFDB 210deg 240deg, #C8E6C9 240deg 270deg, 
+                #DCEDC8 270deg 300deg, #FFF9C4 300deg 330deg, #FFE0B2 330deg 360deg
+            );
+        }
+        .number {
+            position: absolute;
+            width: 40px;
+            height: 150px;
+            left: 50%;
+            top: 50%;
+            transform-origin: top center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-left: -20px; /* offset half width */
+            text-align: center;
+            padding-top: 10px;
+            box-sizing: border-box;
+        }
+
+        /* 題目顯示區塊 */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+            border: 4px dashed #ff9800;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #1565c0;
+            margin-bottom: 20px;
+        }
+        .answer-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e53935;
+            margin-bottom: 30px;
+            display: none;
+            background-color: #ffebee;
+            padding: 15px 30px;
+            border-radius: 10px;
+        }
+
+        /* 按鈕樣式 */
+        button {
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            font-family: 'Microsoft JhengHei', sans-serif;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        button:hover {
+            transform: translateY(-3px);
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .btn-spin {
+            background-color: #4caf50;
+            color: white;
+            font-size: 1.5rem;
+            padding: 15px 40px;
+        }
+        .btn-spin:hover { background-color: #43a047; }
+        .btn-spin:disabled { background-color: #ccc; cursor: not-allowed; transform: none; }
+        
+        .btn-ans { background-color: #2196f3; color: white; }
+        .btn-ans:hover { background-color: #1e88e5; }
+        
+        .btn-reset { background-color: #ff9800; color: white; }
+        .btn-reset:hover { background-color: #fb8c00; }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⛩️ 天公廟闖關大挑戰 ⛩️</h1>
+    <div class="subtitle">兒童節特別企劃！轉動輪盤，看看你會抽到哪一題？</div>
+
+    <div class="wheel-container" id="wheel-section">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel">
+            </div>
+    </div>
+
+    <button class="btn-spin" id="spin-btn" onclick="spinWheel()">開始抽題</button>
+
+    <div class="card" id="qa-card">
+        <div class="question-text" id="q-display">題目將顯示在這裡</div>
+        <div class="answer-text" id="a-display">答案將顯示在這裡</div>
+        
+        <div class="btn-group">
+            <button class="btn-ans" id="show-ans-btn" onclick="showAnswer()">公布答案</button>
+            <button class="btn-reset" id="reset-btn" onclick="resetGame()">重新抽題</button>
+        </div>
+    </div>
+
+    <script>
+        // 題庫資料 (共12題)
+        const qaList = [
+            { q: "天公廟祀奉的主神是哪一位？", a: "玉皇上帝（天公）" },
+            { q: "想要求考試運和學業，要拜哪位神明？", a: "文昌帝君" },
+            { q: "天公廟是哪一個宗教的信仰？", a: "道教" },
+            { q: "哪一尊神明同時為佛教和道教祀奉的神明？", a: "觀音菩薩" },
+            { q: "天公廟擁有哪一項特色是全世界第一？", a: "一尊約26尺高的純銅玉皇大帝神像。" },
+            { q: "什麼時候可以去天公廟拜拜祈福？", a: "隨時都可以 (只要天公廟有開放)" },
+            { q: "天公廟現在推行的環保行動是什麼？", a: "減少香的用量，拜拜時，每人一炷香。" },
+            { q: "【一起學英文】 神明", a: "Gods" },
+            { q: "【一起學英文】 廟宇", a: "Temple" },
+            { q: "【一起學英文】 佛祖", a: "Buddha" },
+            { q: "【一起學英文】 祈福", a: "Pray for blessings" },
+            { q: "【一起學英文】 我們一起去祈福", a: "Let's go pray for blessings together." }
+        ];
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        // 初始化輪盤數字
+        function initWheel() {
+            const wheel = document.getElementById('wheel');
+            const totalSlices = 12;
+            const anglePerSlice = 360 / totalSlices;
+
+            for (let i = 0; i < totalSlices; i++) {
+                const numberDiv = document.createElement('div');
+                numberDiv.className = 'number';
+                // 為了讓文字直立顯示，我們將數字排在切片的中央
+                // 每個切片30度，指針在正上方 (0度)
+                numberDiv.style.transform = `rotate(${i * anglePerSlice + 15}deg)`;
+                numberDiv.innerHTML = `<span style="display:inline-block; transform:rotate(-${i * anglePerSlice + 15}deg); margin-top:10px;">${i + 1}</span>`;
+                wheel.appendChild(numberDiv);
+            }
+        }
+
+        // 旋轉輪盤
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            // 隱藏題目卡，停用抽題按鈕
+            document.getElementById('qa-card').style.display = 'none';
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('a-display').style.display = 'none';
+            document.getElementById('show-ans-btn').style.display = 'block';
+
+            // 隨機選一個題目 (0 到 11)
+            const randomIndex = Math.floor(Math.random() * 12);
+            
+            // 計算選中該題目所需的旋轉角度
+            // 每個扇形30度。為了讓指針停在扇形中間，我們做一些計算。
+            // 由於指針在0度(正上方)，要讓第 i 個區塊停在上方，輪盤需反向旋轉。
+            const targetAngle = 360 - (randomIndex * 30) - 15; 
+            
+            // 加上幾圈讓輪盤多轉幾次 (例如轉5圈 = 1800度)
+            const spins = 5;
+            const totalDegrees = currentRotation + (360 * spins) + ((targetAngle - currentRotation % 360 + 360) % 360);
+            
+            currentRotation = totalDegrees;
+
+            const wheel = document.getElementById('wheel');
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            // 等待動畫結束 (4秒與CSS設定的 transition 一致)
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('spin-btn').disabled = false;
+                showQuestionCard(randomIndex);
+            }, 4000);
+        }
+
+        // 顯示題目卡
+        function showQuestionCard(index) {
+            const card = document.getElementById('qa-card');
+            const qDisplay = document.getElementById('q-display');
+            const aDisplay = document.getElementById('a-display');
+
+            qDisplay.innerText = `第 ${index + 1} 題：\n${qaList[index].q}`;
+            aDisplay.innerText = qaList[index].a;
+
+            card.style.display = 'flex';
+            // 將視窗捲動到題目區，讓小朋友容易看清楚
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 公布答案
+        function showAnswer() {
+            document.getElementById('a-display').style.display = 'block';
+            document.getElementById('show-ans-btn').style.display = 'none';
+        }
+
+        // 重新抽題 (回到最初狀態)
+        function resetGame() {
+            document.getElementById('qa-card').style.display = 'none';
+            document.getElementById('wheel-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 頁面載入時初始化
+        window.onload = initWheel;
+    </script>
+</body>
+</html>
